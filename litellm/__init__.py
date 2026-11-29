@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+import gc as _gc
+import threading as _threading
+from typing import Final as _Final
+
+_gc_paused: _Final = _gc.isenabled() and _threading.active_count() == 1
+if _gc_paused:
+    _gc.disable()
+
 from litellm._process_defaults import apply_process_defaults as _apply_process_defaults
 
 _apply_process_defaults()
@@ -2545,3 +2553,6 @@ if os.getenv("LITELLM_DISABLE_LAZY_LOADING", "").lower() in ("1", "true", "yes",
 
 
 mark_litellm_import_complete()
+
+if _gc_paused:
+    _gc.enable()
